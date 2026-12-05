@@ -138,7 +138,7 @@ $('shutter').onclick=()=>{
  $('thumb').src=picture;$('thumb').hidden=false;$('openCamera').textContent='ถ่ายรูปใหม่';$('msg').textContent='';closePreview(true);
 };
 $('camera').addEventListener('cancel',e=>{e.preventDefault();$('cancelCam').click();});
-$('cancelCam').onclick=()=>{stopCamera();$('msg').textContent='';};
+$('cancelCam').onclick=()=>{closePreview(true);$('msg').textContent='';};
 window.addEventListener('pagehide',stopCamera);
 document.addEventListener('visibilitychange',()=>{if(document.hidden && stream)closePreview(true);});
 for(const [button,delta] of [['minus',-1],['plus',1]]) $(button).onclick=()=>{$('qty').value=Math.max(0,(Number($('qty').value)||0)+delta);};
