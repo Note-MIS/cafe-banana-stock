@@ -1,0 +1,69 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script><title>นับสต๊อก</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4ef;color:#19372d;font:17px/1.6 system-ui,sans-serif}main{max-width:480px;margin:24px auto;padding:24px;background:white;border-radius:16px}h1{font-size:26px;margin:0 0 12px}label{display:block;margin:12px 0}input,select,button{display:block;width:100%;font:inherit;padding:10px;border:1px solid #899d91;border-radius:8px;background:white}button{cursor:pointer;margin-top:12px;background:#136448;color:white;border:0;font-weight:600}button.secondary{background:#e6eee9;color:#174c39}button:disabled{opacity:.55}img{max-width:100%;max-height:300px;display:block;margin:auto}p{overflow-wrap:anywhere}[hidden]{display:none!important}
+
+:root{color-scheme:light}*{-webkit-tap-highlight-color:transparent}body{background:#f1f3ed;font-family:system-ui,"Leelawadee UI",sans-serif;color:#17382e;margin:0}main{padding:0 22px 24px;max-width:510px;margin:20px auto;border:1px solid #d9e2d7;border-radius:22px;overflow:hidden;box-shadow:0 12px 36px #19392c10}header{margin:0 -22px 22px;padding:24px;background:#143e31;color:white}header small{display:block;color:#cde6b0;font-weight:700;letter-spacing:.04em}header h1{font-size:30px;line-height:1.35;margin:5px 0 15px}header progress{display:block;width:100%;height:5px;accent-color:#bde790;border:0;border-radius:9px;overflow:hidden}progress::-webkit-progress-bar{background:#426454}progress::-webkit-progress-value{background:#bde790;transition:width .2s}#phase{display:block;font-size:14px;margin-top:8px;color:#e1ecd9}label{font-weight:600;margin:16px 0}input,select{background:#fbfcf9;border-color:#a6baae;margin-top:5px;min-height:48px}input:focus,select:focus,button:focus-visible{outline:3px solid #729a60;outline-offset:2px}button{min-height:48px;background:#185f46;border-radius:10px}button:active{transform:translateY(1px)}#current{display:inline-block;padding:3px 12px;border-radius:20px;background:#e5efdc;color:#244c34}#thumb:not([hidden]),#preview{width:100%;height:170px;object-fit:contain;background:#f2f5ef;border-radius:12px}#stepper{display:grid;grid-template-columns:48px 1fr 48px;gap:8px}#stepper input,#stepper button{margin:5px 0 0;text-align:center}#stepper button{font-size:22px;background:#e7eee3;color:#214e39}#summary,#receipt{display:block;background:#eef4e9;border-radius:12px;padding:14px;font-weight:650}#msg:empty{display:none}#msg{padding:10px;background:#f5f2df;border-radius:8px}form:not([hidden]),section:not([hidden]){animation:enter .17s ease-out}@keyframes enter{from{opacity:.5;transform:translateY(3px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:540px){main{margin:0 auto;border-radius:0;min-height:100dvh}}
+#cameraLabel{position:relative;display:grid;place-items:center;cursor:pointer;min-height:52px;border:2px solid #185f46;border-radius:10px;color:#185f46;background:#f2f7ef}#cameraLabel:focus-within{outline:3px solid #729a60}#photo{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}</style><main><header><small>Cafe-Banana</small><h1>นับสต๊อก</h1><progress id="progress" max="4" value="1" aria-label="ความคืบหน้า"></progress><span id="phase">1 / 4 · เลือกโซน</span></header>
+<form id="start"><label>รหัสสำหรับพนักงาน<input id="key" type="password" required></label><label>โซน<select id="zone" required></select></label><button id="begin" disabled>เริ่มนับ</button></form>
+<form id="entry" hidden><strong id="current"></strong><label>ชื่ออุปกรณ์<input id="item" maxlength="120" required></label><button type="button" id="openCamera">ถ่ายรูปอุปกรณ์</button><div id="camera" hidden><video id="live" autoplay playsinline muted aria-label="ภาพจากกล้องหลัง" style="width:100%;max-height:48vh;background:#111"></video><button type="button" id="shutter" disabled>ถ่ายภาพ</button><button type="button" class="secondary" id="cancelCam">ปิดกล้อง</button></div><img id="thumb" alt="รูปที่เลือก" hidden><label for="qty">จำนวนที่นับจริง</label><div id="stepper"><button type="button" id="minus" aria-label="ลดจำนวน">−</button><input id="qty" type="number" inputmode="numeric" min="0" step="1" required><button type="button" id="plus" aria-label="เพิ่มจำนวน">+</button></div><button id="review">ตรวจรายการ</button></form>
+<section id="check" hidden><img id="preview" alt="รูปอุปกรณ์ที่กำลังบันทึก"><p id="summary"></p><button id="send">ยืนยันบันทึก</button><button class="secondary" id="edit">แก้ไข</button></section>
+<section id="done" hidden><strong id="receipt"></strong><button id="next">นับชิ้นถัดไป</button><button class="secondary" id="change">เปลี่ยนโซน</button><button class="secondary" id="end">จบรอบ</button></section><p role="status" id="msg"></p></main>
+<script>
+const $=id=>document.getElementById(id);
+let id, picture;
+async function api(action, payload={}) {
+ const res=await fetch('https://script.google.com/macros/s/AKfycbwUusMAQWRGR4kGX0FkNEwHK2-rTRQSulBja6xQvw4uy9UV-iB2ZwWm_wfroo5taBZuuQ/exec',{method:'POST',credentials:'omit',body:JSON.stringify({action,...payload})});
+ if(!res.ok)throw Error('เชื่อมต่อชีตไม่สำเร็จ');
+ const body=await res.json();if(!body.ok)throw Error(body.error);return body.value;
+}
+async function init() {
+ try {
+  await liff.init({liffId:'2013010579-iBjxvCQU'});
+  const zones=await api('zones');
+  for(const zone of zones)$('zone').add(new Option(zone.name,zone.id));
+  if(!zones.length)throw Error('ยังไม่มีแท็บโซน');
+  $('begin').disabled=false;
+ }catch(err){$('msg').textContent='เปิดฟอร์มไม่สำเร็จ · '+err.message;}
+}
+init();
+const steps={start:[1,'เลือกโซน'],entry:[2,'กรอกรายการ'],check:[3,'ตรวจและยืนยัน'],done:[4,'บันทึกสำเร็จ']};
+let stream, attempt=0;
+function stopCamera(){
+ attempt++; if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null;
+ $('live').srcObject=null; $('camera').hidden=true; $('openCamera').disabled=false;
+ $('shutter').disabled=true; $('review').disabled=false;
+}
+function clearThumb(){stopCamera();picture='';$('thumb').hidden=true;$('thumb').removeAttribute('src');$('openCamera').textContent='ถ่ายรูปอุปกรณ์';}
+$('openCamera').onclick=async()=>{
+ stopCamera();const token=attempt;
+ $('openCamera').disabled=true;$('review').disabled=true;$('camera').hidden=false;$('msg').textContent='กำลังเปิดกล้องหลัง…';
+ try{
+  const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{exact:'environment'},width:{ideal:1280}}});
+  if(token!==attempt){media.getTracks().forEach(t=>t.stop());return;}
+  stream=media;$('live').srcObject=media;await $('live').play();
+  if(token!==attempt)return;
+  $('shutter').disabled=false;$('msg').textContent='';
+ }catch(err){if(token!==attempt)return;stopCamera();$('msg').textContent='เปิดกล้องหลังไม่ได้ กรุณาอนุญาตให้ใช้กล้อง หากเปิดผ่าน LINE ให้เลือกเปิดใน Safari หรือ Chrome บนมือถือแล้วลองอีกครั้ง';}
+};
+$('shutter').onclick=()=>{
+ const v=$('live');if(!stream||!v.videoWidth||!v.videoHeight)return;
+ const scale=Math.min(1,1000/Math.max(v.videoWidth,v.videoHeight));
+ const canvas=document.createElement('canvas');canvas.width=Math.round(v.videoWidth*scale);canvas.height=Math.round(v.videoHeight*scale);
+ canvas.getContext('2d').drawImage(v,0,0,canvas.width,canvas.height);picture=canvas.toDataURL('image/jpeg',.76);
+ $('thumb').src=picture;$('thumb').hidden=false;$('openCamera').textContent='ถ่ายรูปใหม่';$('msg').textContent='';stopCamera();
+};
+$('cancelCam').onclick=()=>{stopCamera();$('msg').textContent='';};
+window.addEventListener('pagehide',stopCamera);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCamera();});
+for(const [button,delta] of [['minus',-1],['plus',1]]) $(button).onclick=()=>{$('qty').value=Math.max(0,(Number($('qty').value)||0)+delta);};
+function show(page){const [n,title]=steps[page];$('phase').textContent=n+' / 4 · '+title;$('progress').value=n;for(const name of ['start','entry','check','done']) $(name).hidden=name!==page; $('msg').textContent='';}
+function fresh(){clearThumb();id=crypto.randomUUID();picture='';$('entry').reset();$('current').textContent=$('zone').selectedOptions[0].text;show('entry');$('item').focus();}
+$('start').onsubmit=e=>{e.preventDefault();fresh();};
+$('entry').onsubmit=async e=>{e.preventDefault();$('review').disabled=true;
+try{if(!$('item').value.trim())throw Error('กรุณากรอกชื่อ');if(!picture){$('msg').textContent='กรุณาถ่ายรูปอุปกรณ์ก่อนตรวจรายการ';$('openCamera').focus();return;}$('preview').src=picture;$('summary').textContent=[$('zone').selectedOptions[0].text,$('item').value.trim(),$('qty').value].join(' · ');show('check');}
+catch(err){$('msg').textContent='ตรวจชื่ออุปกรณ์และลองถ่ายรูปอีกครั้ง';}finally{$('review').disabled=false;}};
+$('edit').onclick=()=>show('entry');
+$('send').onclick=()=>{const payload={id,zone:$('zone').value,name:$('item').value.trim(),qty:Number($('qty').value),photo:picture,key:$('key').value};$('edit').disabled=$('send').disabled=true;$('msg').textContent='กำลังบันทึก…';
+api('save',{item:payload}).then(row=>{$('edit').disabled=$('send').disabled=false;$('receipt').textContent='บันทึกแล้ว · '+$('summary').textContent+' · แถว '+row;show('done');}).catch(err=>{$('edit').disabled=$('send').disabled=false;$('msg').textContent=err.message+' · ลองยืนยันอีกครั้ง';if(err.message.includes('รหัสพนักงาน')){const k=prompt('กรอกรหัสสำหรับพนักงานอีกครั้ง');if(k)$('key').value=k;}});};
+$('next').onclick=fresh;$('change').onclick=()=>{show('start');$('zone').focus();};$('end').onclick=()=>{clearThumb();$('entry').reset();$('start').reset();$('preview').removeAttribute('src');picture='';show('start');$('msg').textContent='จบรอบแล้ว';};
+</script></html>
