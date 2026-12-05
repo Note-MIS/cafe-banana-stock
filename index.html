@@ -140,7 +140,7 @@ $('shutter').onclick=()=>{
 $('camera').addEventListener('cancel',e=>{e.preventDefault();$('cancelCam').click();});
 $('cancelCam').onclick=()=>{stopCamera();$('msg').textContent='';};
 window.addEventListener('pagehide',stopCamera);
-document.addEventListener('visibilitychange',()=>{if(document.hidden && stream)stopCamera();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden && stream)closePreview(true);});
 for(const [button,delta] of [['minus',-1],['plus',1]]) $(button).onclick=()=>{$('qty').value=Math.max(0,(Number($('qty').value)||0)+delta);};
 function show(page){if(page==='check'||page==='done')$(page==='check'?'reviewSlot':'receiptSlot').append($('stockCard'));document.body.classList.toggle('counting',page==='entry'||page==='pick');const [n,title]=steps[page];$('phase').textContent=n+' / 4 · '+title;$('progress').value=n;for(const name of Object.keys(steps)) $(name).hidden=name!==page; $('msg').textContent='';}
 function syncEntryZone(){
@@ -157,7 +157,7 @@ $('openExtras').onclick=()=>$('extras').showModal();
 $('closeExtras').onclick=()=>{for(const input of $('extras').querySelectorAll('input'))if(!input.reportValidity())return;$('extras').close();};
 $('extras').addEventListener('invalid',()=>{if(!$('extras').open)$('extras').showModal()},true);
 let existing=null;function fresh(){existing=null;$('entryZone').parentElement.hidden=false;$('send').textContent='ยืนยันบันทึก';if($('extras').open)$('extras').close();clearThumb();id=crypto.randomUUID();picture='';$('entry').reset();syncEntryZone();show('entry');}
-function menu(){stopCamera();$('menuZone').textContent='โซน · '+$('zone').selectedOptions[0].text;show('menu');}
+function menu(){closePreview(true);$('menuZone').textContent='โซน · '+$('zone').selectedOptions[0].text;show('menu');}
 function credentials(){return {zone:$('zone').value,key:$('key').value};}
 $('start').onsubmit=async e=>{e.preventDefault();$('begin').disabled=true;try{await api('login',credentials());menu()}catch(err){$('msg').textContent=err.message}finally{$('begin').disabled=false}};
 $('cancelEntry').onclick=menu;$('newCount').onclick=fresh;$('otherZone').onclick=()=>show('start');
