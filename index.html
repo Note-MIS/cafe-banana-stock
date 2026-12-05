@@ -6,9 +6,16 @@
 #cameraLabel{position:relative;display:grid;place-items:center;cursor:pointer;min-height:52px;border:2px solid #185f46;border-radius:10px;color:#185f46;background:#f2f7ef}#cameraLabel:focus-within{outline:3px solid #729a60}#photo{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 main{max-width:520px}header{padding:18px 24px}header h1{font-size:26px;margin-bottom:12px}h2{font-size:23px;line-height:1.4;margin:4px 0 18px}#current{font-size:14px;margin-bottom:9px}#entry label,h3{display:block;font-size:18px;font-weight:700;margin:20px 0 4px}.hint{display:block;font-size:14px;color:#476154;margin-bottom:6px}#item{padding:12px}#stepper input{font-weight:700;color:#19372d}#stepper input::placeholder{font-size:16px;font-weight:400}.photo-block{border-top:1px solid #d8e2db;margin:22px 0;padding-top:1px}.photo-block h3{margin-top:14px}#openCamera{background:#eff6f0;color:#19563f;border:1px solid #749c85;margin:7px 0}#summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px}dt{font-size:15px;font-weight:500}dd{margin:0;text-align:right;overflow-wrap:anywhere}#confirmQty{font-size:22px}#msg{overflow-wrap:anywhere}
 #thumb:not([hidden]),#preview{width:min(100%,260px);height:auto;aspect-ratio:1;object-fit:contain}#openCamera{display:flex;align-items:center;justify-content:center;gap:.55em}
-#openCamera::before{content:"";display:block;flex:0 0 22px;height:22px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2319563f' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 7.5h4l2-3h6l2 3h4v12H3z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E")}</style><main><header><small>GRAND VISTA</small><h1>ตรวจนับอุปกรณ์</h1><progress id="progress" max="4" value="1" aria-label="ความคืบหน้า"></progress><span id="phase">1 / 4 · เลือกโซน</span></header>
+#openCamera::before{content:"";display:block;flex:0 0 22px;height:22px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2319563f' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 7.5h4l2-3h6l2 3h4v12H3z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E")}
+#camera{position:fixed;inset:0;margin:auto;width:min(94vw,480px);height:fit-content;max-height:100vh;max-height:100dvh;box-sizing:border-box;padding:14px;border:0;border-radius:18px;background:#fff;color:#19372d}
+#camera[open]{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#camera::backdrop{background:rgba(7,23,17,.82)}
+#camera h2{grid-column:1/-1;font-size:20px;margin:0}
+#camera #live{grid-column:1/-1;width:min(100%,calc(100vh - 152px))!important;width:min(100%,calc(100dvh - 152px))!important}
+#camera button{margin:0;min-height:48px}html.camera-open,html.camera-open body{overflow:hidden}
+</style><main><header><small>GRAND VISTA</small><h1>ตรวจนับอุปกรณ์</h1><progress id="progress" max="4" value="1" aria-label="ความคืบหน้า"></progress><span id="phase">1 / 4 · เลือกโซน</span></header>
 <form id="start"><h2>เริ่มรอบตรวจนับ</h2><label>รหัสสำหรับพนักงาน<input id="key" type="password" required></label><label>กำลังนับที่โซนไหน?<select id="zone" required></select></label><button id="begin" disabled>เริ่มนับ</button></form>
-<form id="entry" hidden><strong id="current"></strong><h2>นับอุปกรณ์หนึ่งรายการ</h2><label for="item">กำลังนับอุปกรณ์อะไร?</label><input placeholder="เช่น กระทะด้ามยาว" id="item" maxlength="120" required><label for="qty">นับได้ทั้งหมดเท่าไร?</label><small class="hint" id="qtyHint">รวมเฉพาะอุปกรณ์ชื่อนี้ที่พบในโซนนี้</small><div id="stepper"><button type="button" id="minus" aria-label="ลดจำนวน">−</button><input placeholder="ระบุจำนวน" aria-describedby="qtyHint" id="qty" type="number" inputmode="numeric" min="0" step="1" required><button type="button" id="plus" aria-label="เพิ่มจำนวน">+</button></div><div class="photo-block"><h3>รูปอุปกรณ์ที่นับ</h3><button type="button" id="openCamera">ถ่ายรูปอุปกรณ์</button><div id="camera" hidden><video id="live" autoplay playsinline muted aria-label="ภาพจากกล้องหลัง" style="display:block;width:min(100%,48vh);height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center;margin:auto;background:#111;border-radius:12px"></video><button type="button" id="shutter" disabled>ถ่ายภาพ</button><button type="button" class="secondary" id="cancelCam">ปิดกล้อง</button></div><img id="thumb" alt="รูปที่เลือก" hidden></div><button id="review">ตรวจรายการก่อนบันทึก</button></form>
+<form id="entry" hidden><strong id="current"></strong><h2>นับอุปกรณ์หนึ่งรายการ</h2><label for="item">กำลังนับอุปกรณ์อะไร?</label><input placeholder="เช่น กระทะด้ามยาว" id="item" maxlength="120" required><label for="qty">นับได้ทั้งหมดเท่าไร?</label><small class="hint" id="qtyHint">รวมเฉพาะอุปกรณ์ชื่อนี้ที่พบในโซนนี้</small><div id="stepper"><button type="button" id="minus" aria-label="ลดจำนวน">−</button><input placeholder="ระบุจำนวน" aria-describedby="qtyHint" id="qty" type="number" inputmode="numeric" min="0" step="1" required><button type="button" id="plus" aria-label="เพิ่มจำนวน">+</button></div><div class="photo-block"><h3>รูปอุปกรณ์ที่นับ</h3><button type="button" id="openCamera">ถ่ายรูปอุปกรณ์</button><dialog id="camera" aria-labelledby="cameraTitle"><h2 id="cameraTitle">ถ่ายรูปอุปกรณ์</h2><video id="live" autoplay playsinline muted aria-label="ภาพจากกล้องหลัง" style="display:block;width:min(100%,48vh);height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center;margin:auto;background:#111;border-radius:12px"></video><button type="button" id="shutter" disabled>ถ่ายภาพ</button><button type="button" class="secondary" id="cancelCam">ปิดกล้อง</button></dialog><img id="thumb" alt="รูปที่เลือก" hidden></div><button id="review">ตรวจรายการก่อนบันทึก</button></form>
 <section id="check" hidden><h2>ตรวจรายการก่อนบันทึก</h2><img id="preview" alt="รูปอุปกรณ์ที่กำลังบันทึก"><dl id="summary"><dt>โซนที่บันทึก</dt><dd id="confirmZone"></dd><dt>ชื่ออุปกรณ์</dt><dd id="confirmName"></dd><dt>จำนวนที่นับได้</dt><dd id="confirmQty"></dd></dl><button id="send">ยืนยันบันทึก</button><button class="secondary" id="edit">แก้ไข</button></section>
 <section id="done" hidden><strong id="receipt"></strong><button id="next">นับชิ้นถัดไป</button><button class="secondary" id="change">เปลี่ยนโซน</button><button class="secondary" id="end">จบรอบ</button></section><p role="status" id="msg"></p></main>
 <script>
@@ -33,14 +40,14 @@ const steps={start:[1,'เลือกโซน'],entry:[2,'กรอกรา�
 let stream, attempt=0;
 function closePreview(keepStream=false){
  attempt++; if(stream) { for(const track of stream.getTracks()){if(keepStream) track.enabled=false; else track.stop();} if(!keepStream) stream=null; }
- $('live').srcObject=null; $('camera').hidden=true; $('openCamera').disabled=false;
+ $('live').srcObject=null; $('openCamera').disabled=false; if($('camera').open){$('camera').close();document.documentElement.classList.remove('camera-open');$('openCamera').focus({preventScroll:true});}
  $('shutter').disabled=true; $('review').disabled=false;
 }
 function stopCamera(){closePreview();}
 function clearThumb(){closePreview(true);picture='';$('thumb').hidden=true;$('thumb').removeAttribute('src');$('openCamera').textContent='ถ่ายรูปอุปกรณ์';}
 $('openCamera').onclick=async()=>{
  closePreview(true);const token=attempt;
- $('openCamera').disabled=true;$('review').disabled=true;$('camera').hidden=false;$('msg').textContent='กำลังเปิดกล้องหลัง…';
+ $('openCamera').disabled=true;$('review').disabled=true;$('camera').showModal();document.documentElement.classList.add('camera-open');$('msg').textContent='กำลังเปิดกล้องหลัง…';
  try{
   if(!navigator.mediaDevices?.getUserMedia) throw new Error('LINE บนอุปกรณ์นี้ไม่เปิดให้ใช้กล้องในหน้านี้');
   if(stream && !stream.getVideoTracks().some(t=>t.readyState==='live')) {stream.getTracks().forEach(t=>t.stop());stream=null;}
@@ -63,6 +70,7 @@ $('shutter').onclick=()=>{
  picture=canvas.toDataURL('image/jpeg',.82);
  $('thumb').src=picture;$('thumb').hidden=false;$('openCamera').textContent='ถ่ายรูปใหม่';$('msg').textContent='';closePreview(true);
 };
+$('camera').addEventListener('cancel',e=>{e.preventDefault();$('cancelCam').click();});
 $('cancelCam').onclick=()=>{stopCamera();$('msg').textContent='';};
 window.addEventListener('pagehide',stopCamera);
 document.addEventListener('visibilitychange',()=>{if(document.hidden && stream)stopCamera();});
