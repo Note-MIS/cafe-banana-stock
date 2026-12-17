@@ -27,6 +27,12 @@ form.onsubmit=async event=>{
   const result=await response.json();
   if(!result.ok)throw Error(result.error);
   if(!result.value)throw Error('ไม่พบรูปในรายการนี้');
+  const target=new URL(result.value);
+  if(target.origin==='https://docs.google.com' && target.pathname.startsWith('/sheets-images-rt/')){
+   form.reset();
+   location.replace(target.href);
+   return;
+  }
   image.src=result.value;
   await image.decode();
   image.hidden=false;
