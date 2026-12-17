@@ -181,7 +181,14 @@ const visibleThumbs=new IntersectionObserver(changes=>{
 },{rootMargin:'60px'});
 function recordPhotoUrl(key){
  const cache=photoCache;
- if(!cache.has(key))cache.set(key,api('photo',{...credentials(),id:key}).catch(err=>{cache.delete(key);throw err;}));
+ if(!cache.has(key)){
+  const request={...credentials(),id:key};
+  const photo=api('photo',{...request,inline:true}).catch(error=>{
+   if(String(error.message).includes('script.external_request'))return api('photo',request);
+   throw error;
+  });
+  cache.set(key,photo.catch(error=>{cache.delete(key);throw error;}));
+ }
  return cache.get(key);
 }
 let zoomRequest=0;
@@ -207,7 +214,7 @@ function pumpThumbnails(){
   const key=image.dataset.id, cache=photoCache;
   const task=recordPhotoUrl(key);
   thumbLoads++;
-  task.then(src=>{if(src && cache===photoCache && image.isConnected){image.onload=()=>image.hidden=false;image.src=src;}})
+  task.then(src=>{if(src && cache===photoCache && image.isConnected){image.onload=()=>image.hidden=false;image.onerror=()=>cache.delete(key);image.src=src;}})
    .catch(()=>{cache.delete(key);}).finally(()=>{thumbLoads--;pumpThumbnails();});
  }
 }
